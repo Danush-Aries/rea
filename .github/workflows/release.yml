@@ -35,7 +35,8 @@ concurrency:
 jobs:
   release-proposal:
     name: Update release proposal
-    if: github.event_name == 'push'
+    # Forks must opt in after configuring a token allowed to open release PRs.
+    if: github.event_name == 'push' && (github.event.repository.fork == false || vars.ENABLE_RELEASE_PROPOSALS == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: write

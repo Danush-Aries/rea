@@ -62,8 +62,9 @@ const parserSchema = (
 };
 
 const omissionRejected = (schema: z.ZodObject | undefined): string[] =>
+  // exactOptional accepts an omitted key, not an explicit undefined value.
   Object.entries(schema?.shape ?? {})
-    .filter(([, field]) => !field.safeParse(undefined).success)
+    .filter(([, field]) => !z.object({ value: field }).safeParse({}).success)
     .map(([key]) => key)
     .sort();
 
