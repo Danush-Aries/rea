@@ -1081,11 +1081,11 @@ it("does not let a wrong-job failure frame override later caller abort", async (
           `${ready} process.stdin.once("data", () => { const id="00000000-0000-4000-8000-000000000000"; process.stdout.write(JSON.stringify({kind:"failure",id,reason:"output",resource:null,limits:null,message:"unrelated job failure"})+"\\n"); setInterval(()=>{},1000); });`,
         ],
       });
-      launched.process.stdout?.on("data", (chunk: Buffer | string) => {
-        if (String(chunk).includes("unrelated job failure")) {
-          completeFrameSeen = true;
-          setTimeout(() => controller.abort(reason), 5);
-        }
+      observeWorkerFrames(launched.process.stdout, (frame) => {
+        if (frame.kind !== "failure") return;
+        completeFrameSeen = true;
+        // Abort after synchronous frame delivery, before the async job resumes.
+        queueMicrotask(() => controller.abort(reason));
       });
       return launched;
     },
